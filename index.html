@@ -29,6 +29,7 @@ input{
   background:#eee;
   border:none;
   padding:5px;
+  box-sizing: border-box;
 }
 
 .checkbox{
@@ -59,6 +60,17 @@ input{
   border:none;
 }
 
+/* عمود الترتيب */
+.index{
+  font-weight:bold;
+  color:#00ffcc;
+}
+
+/* تصغير عمود الرقم */
+td:nth-child(4), th:nth-child(4){
+  width:10%;
+}
+
 /* موبايل */
 @media(max-width:600px){
   input{font-size:12px;}
@@ -73,6 +85,7 @@ input{
 <table id="table">
 <thead>
 <tr>
+  <th>#</th>
   <th>اسم اللاعب</th>
   <th>الجيميل</th>
   <th>الرقم</th>
@@ -100,11 +113,13 @@ input{
 window.onload = ()=>{
   let data = JSON.parse(localStorage.getItem("players")) || [];
   data.forEach(d=>createRow(d));
+  updateNumbers();
 };
 
 // إضافة صف
 function addRow(){
   createRow();
+  updateNumbers();
 }
 
 // إنشاء صف
@@ -112,6 +127,7 @@ function createRow(d={}){
   let row = document.createElement("tr");
 
   row.innerHTML = `
+  <td class="index"></td>
   <td><input value="${d.name||""}"></td>
   <td><input value="${d.email||""}"></td>
   <td><input value="${d.number||""}"></td>
@@ -127,9 +143,18 @@ function createRow(d={}){
   document.querySelector("tbody").appendChild(row);
 }
 
+// تحديث الترتيب
+function updateNumbers(){
+  let rows = document.querySelectorAll("tbody tr");
+  rows.forEach((row, i)=>{
+    row.querySelector(".index").innerText = i + 1;
+  });
+}
+
 // حذف
 function del(btn){
   btn.parentElement.parentElement.remove();
+  updateNumbers();
 }
 
 // حفظ
