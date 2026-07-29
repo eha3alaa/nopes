@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  background:#555;
+  font-family: Arial;
+  direction: rtl;
+  margin:0;
+  padding:10px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td{
+  border:1px solid #777;
+  padding:5px;
+  text-align:center;
+}
+
+input{
+  width:100%;
+  background:#eee;
+  border:none;
+  padding:5px;
+}
+
+.checkbox{
+  width:15px;
+  height:15px;
+}
+
+.delete{
+  background:red;
+  color:white;
+  border:none;
+  padding:8px;
+  cursor:pointer;
+}
+
+.add{
+  background:green;
+  color:white;
+  padding:10px;
+  border:none;
+  margin:10px;
+}
+
+.save{
+  background:#2d6cdf;
+  color:white;
+  padding:10px;
+  border:none;
+}
+
+/* موبايل */
+@media(max-width:600px){
+  input{font-size:12px;}
+}
+</style>
+</head>
+
+<body>
+
+<h3 style="color:white;text-align:right;">نظام اللاعبين</h3>
+
+<table id="table">
+<thead>
+<tr>
+  <th>اسم اللاعب</th>
+  <th>الجيميل</th>
+  <th>الرقم</th>
+  <th>ملاحظات</th>
+
+  <th>1</th>
+  <th>2</th>
+  <th>3</th>
+  <th>4</th>
+  <th>5</th>
+  <th>6</th>
+
+  <th>حذف</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<button class="add" onclick="addRow()">➕ إضافة صف</button>
+<button class="save" onclick="save()">💾 حفظ</button>
+
+<script>
+
+// تحميل
+window.onload = ()=>{
+  let data = JSON.parse(localStorage.getItem("players")) || [];
+  data.forEach(d=>createRow(d));
+};
+
+// إضافة صف
+function addRow(){
+  createRow();
+}
+
+// إنشاء صف
+function createRow(d={}){
+  let row = document.createElement("tr");
+
+  row.innerHTML = `
+  <td><input value="${d.name||""}"></td>
+  <td><input value="${d.email||""}"></td>
+  <td><input value="${d.number||""}"></td>
+  <td><input value="${d.notes||""}"></td>
+
+  ${[1,2,3,4,5,6].map(i=>`
+    <td><input type="checkbox" class="checkbox" ${d["c"+i]?"checked":""}></td>
+  `).join("")}
+
+  <td><button class="delete" onclick="del(this)">🗑</button></td>
+  `;
+
+  document.querySelector("tbody").appendChild(row);
+}
+
+// حذف
+function del(btn){
+  btn.parentElement.parentElement.remove();
+}
+
+// حفظ
+function save(){
+  let rows = document.querySelectorAll("tbody tr");
+  let data=[];
+
+  rows.forEach(r=>{
+    let inputs = r.querySelectorAll("input");
+
+    data.push({
+      name:inputs[0].value,
+      email:inputs[1].value,
+      number:inputs[2].value,
+      notes:inputs[3].value,
+
+      c1:inputs[4].checked,
+      c2:inputs[5].checked,
+      c3:inputs[6].checked,
+      c4:inputs[7].checked,
+      c5:inputs[8].checked,
+      c6:inputs[9].checked
+    });
+  });
+
+  localStorage.setItem("players", JSON.stringify(data));
+  alert("تم الحفظ ✅");
+}
+
+</script>
+
+</body>
+</html>
